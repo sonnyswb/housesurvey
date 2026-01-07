@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>House Survey Cards</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="logo">🏠</div>
+      <div>
+        <div class="title">House Survey Wolfie Moku</div>
+        <div class="subtitle">2026</div>
+      </div>
+    </div>
+
+    <div class="actions">
+      <button id="addBtn" class="btn">+ Add</button>
+      <button id="exportBtn" class="btn btn-ghost">Export</button>
+      <label class="btn btn-ghost filebtn">
+        Import
+        <input id="importFile" type="file" accept="application/json" hidden />
+      </label>
+      <button id="clearBtn" class="btn btn-danger btn-ghost">Clear</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- FILTER BAR -->
+    <section class="filters">
+      <div class="filters-row">
+        <div class="fgroup">
+          <div class="flabel">Name</div>
+          <input id="nameFilter" class="input" placeholder="Developer name..." />
+        </div>
+
+        <div class="fgroup">
+          <div class="flabel">LT (min)</div>
+          <input id="ltMin" class="input" type="number" min="0" step="1" placeholder="0" />
+        </div>
+        <div class="fgroup">
+          <div class="flabel">LT (max)</div>
+          <input id="ltMax" class="input" type="number" min="0" step="1" placeholder="9999" />
+        </div>
+
+        <div class="fgroup">
+          <div class="flabel">LB (min)</div>
+          <input id="lbMin" class="input" type="number" min="0" step="1" placeholder="0" />
+        </div>
+        <div class="fgroup">
+          <div class="flabel">LB (max)</div>
+          <input id="lbMax" class="input" type="number" min="0" step="1" placeholder="9999" />
+        </div>
+
+        <label class="chip">
+          <input type="checkbox" id="filterSurveyed" />
+          Surveyed only
+        </label>
+
+        <label class="chip">
+          <input type="checkbox" id="filterBanjirYes" />
+          Banjir = Yes
+        </label>
+
+        <div class="fgroup">
+          <div class="flabel">Sort</div>
+          <select id="sortSelect" class="input">
+            <option value="none">None</option>
+            <option value="score_desc">Score: High → Low</option>
+            <option value="score_asc">Score: Low → High</option>
+            <option value="price_desc">Price: High → Low</option>
+            <option value="price_asc">Price: Low → High</option>
+          </select>
+        </div>
+
+        <button id="resetFiltersBtn" class="btn btn-ghost">Reset filters</button>
+      </div>
+
+      <div class="meta">
+        <div class="muted" id="countLabel">0</div>
+      </div>
+    </section>
+
+    <section id="cards" class="cards"></section>
+  </main>
+
+  <!-- ADD/EDIT MODAL -->
+  <div id="modal" class="modal hidden" aria-hidden="true">
+    <div class="modal-backdrop" id="modalBackdrop"></div>
+
+    <div class="modal-card" role="dialog" aria-modal="true">
+      <div class="modal-head">
+        <div>
+          <div class="modal-title" id="modalTitle">Add House</div>
+          <div class="muted">Fill fields, upload photos, then Save</div>
+        </div>
+        <button class="btn btn-ghost" id="xBtn" type="button">✕</button>
+      </div>
+
+      <form id="houseForm" class="form">
+        <div class="grid">
+          <div class="field">
+            <label>Developer name</label>
+            <input class="input" id="fDeveloper" required />
+          </div>
+
+          <div class="field">
+            <label>Surveyed</label>
+            <select class="input" id="fSurveyed">
+              <option value="no">No</option>
+              <option value="yes">Yes</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label>Banjir?</label>
+            <select class="input" id="fBanjir">
+              <option value="no">No</option>
+              <option value="yes">Yes</option>
+            </select>
+          </div>
+
+          <div class="field span-2">
+            <label>Address</label>
+            <input class="input" id="fAddress" placeholder="Street / area / city..." />
+          </div>
+
+          <div class="field">
+            <label>House price (int)</label>
+            <input class="input" id="fPrice" type="number" min="0" step="1" required />
+          </div>
+
+          <div class="field">
+            <label>Score (int)</label>
+            <input class="input" id="fScore" type="number" min="0" max="100" step="1" required />
+          </div>
+
+          <div class="field">
+            <label>House size LT (int)</label>
+            <input class="input" id="fLT" type="number" min="0" step="1" required />
+          </div>
+
+          <div class="field">
+            <label>House size LB (int)</label>
+            <input class="input" id="fLB" type="number" min="0" step="1" required />
+          </div>
+
+          <div class="field span-2">
+            <label>GPS location maps</label>
+            <div class="row">
+              <input class="input" id="fGps" placeholder="Paste Google Maps link or use button" />
+              <button class="btn btn-ghost" id="useMyLocationBtn" type="button">Use My Location</button>
+            </div>
+            <div class="hint muted" id="gpsStatus"></div>
+          </div>
+
+          <div class="field span-2">
+            <label>Developer contact number</label>
+            <input class="input" id="fPhone" type="tel" inputmode="numeric" placeholder="e.g. 628123456789" />
+          </div>
+
+          <div class="field span-2">
+            <label>Positive</label>
+            <textarea class="textarea" id="fPositive" rows="2"></textarea>
+          </div>
+
+          <div class="field span-2">
+            <label>Negatives</label>
+            <textarea class="textarea" id="fNegatives" rows="2"></textarea>
+          </div>
+
+          <div class="field span-2">
+            <label>House photos</label>
+            <label class="btn btn-ghost filebtn">
+              + Upload photos
+              <input id="photoInput" type="file" accept="image/*" multiple hidden />
+            </label>
+            <div id="photoPreview" class="photo-preview"></div>
+            <div class="hint muted">Tip: keep photo sizes small to avoid browser storage limits.</div>
+          </div>
+        </div>
+
+        <div class="form-actions">
+          <button type="button" class="btn btn-danger btn-ghost" id="deleteBtn">Delete</button>
+          <div class="spacer"></div>
+          <button type="button" class="btn btn-ghost" id="cancelBtn">Cancel</button>
+          <button type="submit" class="btn" id="saveBtn">Save</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- PHOTO SLIDER (LIGHTBOX) -->
+  <div id="lightbox" class="lightbox hidden" aria-hidden="true">
+    <div class="lightbox-backdrop" id="lbBackdrop"></div>
+
+    <div class="lightbox-card" role="dialog" aria-modal="true">
+      <div class="lightbox-top">
+        <div class="muted" id="lbCounter">1 / 1</div>
+        <div class="lightbox-actions">
+          <button class="btn btn-ghost" id="lbPrev" type="button">← Prev</button>
+          <button class="btn btn-ghost" id="lbNext" type="button">Next →</button>
+          <button class="btn btn-ghost" id="lbClose" type="button">✕</button>
+        </div>
+      </div>
+
+      <div class="lightbox-imgwrap">
+        <img id="lbImg" alt="photo" />
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
